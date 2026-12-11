@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+body{
+  font-family: 'Inter', sans-serif;
+}
+
+.dark{
+  color-scheme: dark;
+}
+
+html{
+  scroll-behavior: smooth;
+}
+
+.star-shape {
+  clip-path: polygon(
+    50% 0%,
+    61% 38%,
+    100% 38%,
+    68% 59%,
+    79% 100%,
+    50% 75%,
+    21% 100%,
+    32% 59%,
+    0% 38%,
+    39% 38%
+  );
+}
+
+/* Faint background photo: soft edges + gentle fade-in on page load */
+.bg-photo {
+  opacity: var(--photo-opacity, 0.12);
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent 100%);
+  animation: photo-in 2.5s ease-out both;
+  transition: opacity 0.4s ease;
+}
+@keyframes photo-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: var(--photo-opacity, 0.12); transform: scale(1); }
+}
