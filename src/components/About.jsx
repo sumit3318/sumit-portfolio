@@ -1,87 +1,338 @@
-import about from "../assets/about.png";
+
+import {
+  FaCode,
+  FaDatabase,
+  FaChartBar,
+  FaGraduationCap,
+  FaMapMarkerAlt,
+  FaArrowRight,
+  FaGithub,
+  FaLinkedin,
+  FaBriefcase
+} from "react-icons/fa";
+
+import aboutArt from "../assets/about.png";
 import { profile } from "../data/profile";
+import "./About.css";
+
+// Automatically use a professional photo when available
+const photos = import.meta.glob(
+  "../assets/profile/photo.{jpg,jpeg,png,webp}",
+  {
+    eager: true,
+    import: "default"
+  }
+);
+
+const photo = Object.values(photos)[0];
+
+const expertise = [
+  {
+    number: "01",
+    icon: FaCode,
+    title: "Software Development",
+    description:
+      "Building practical applications using Python, SQL and full-stack technologies.",
+    skills: ["Python", "SQL", "React.js"]
+  },
+  {
+    number: "02",
+    icon: FaDatabase,
+    title: "SAP ABAP",
+    description:
+      "Working with enterprise systems, ALV reports, DDIC and Module Pool programming.",
+    skills: ["ABAP", "ALV", "DDIC"]
+  },
+  {
+    number: "03",
+    icon: FaChartBar,
+    title: "Data Analytics",
+    description:
+      "Transforming raw data into meaningful insights through analysis and visualization.",
+    skills: ["Pandas", "NumPy", "Power BI"]
+  }
+];
 
 const About = ({ darkMode }) => {
   return (
     <section
       id="about"
-      className={`min-h-screen overflow-hidden flex items-center justify-center px-4 sm:px-6`}
+      aria-labelledby="about-title"
+      className={`premium-about ${
+        darkMode ? "pa-dark" : "pa-light"
+      }`}
     >
-      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
-        <figure
-          data-aos="fade-up"
-          data-aos-delay="300"
-          className="flex flex-wrap justify-center gap-4 relative order-2 lg:order-1"
-        >
-          <div className="relative w-75 h-75 lg:w-96 lg:h-96">
-            {/* Image */}
-            <div
-              className="absolute -inset-6 -lg:inset-20 bg-linear-to-l from-[#f97316] via-[#fb923c] to-[#f59e0b] rotate-12 star-shape z-0"
-              data-aos="zoom-in"
-              data-aos-delay="600"
-            ></div>
-            <img
-              src={about}
-              alt="Illustration"
-              className="absolute inset-0 w-full h-full object-cover z-10 transition-all duration-300"
-              data-aos="zoom-in"
-              data-aos-delay="400"
-            />
+      <div className="pa-container">
+
+        {/* Section Heading */}
+
+        <header className="pa-heading">
+
+          <div className="pa-eyebrow">
+            <span />
+            GET TO KNOW ME
+            <span />
           </div>
-        </figure>
-        <article
-          data-aos="fade-left"
-          data-aos-delay="300"
-          className="text-center lg:text-left relative order-1 lg:order-2"
-        >
-          <header>
-            <h1
-              className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 sm:mb-6 text-transparent bg-linear-to-r from-orange-400 to-orange-600 bg-clip-text"
-              data-aos="fade-up"
-              data-aos-delay="400"
-            >
-              About Me
-            </h1>
-          </header>
-          <p
-            className={`text-sm sm:text-base lg:text-lg xl:text-xl mb-6 sm:mb-8 leading-relaxed bg-linear-to-r from-orange-900/10 to-orange-900/5 p-4 sm:p-6 rounded-xl
-                    sm:rounded-2xl backdrop-blur-sm 
-                    ${darkMode ? "text-gray-300" : "text-gray-700"}`}
-            data-aos="fade-up"
-            data-aos-delay="500"
-          >
-            {profile.aboutText}
+
+          <h2 id="about-title">
+            Beyond the <span>Code.</span>
+          </h2>
+
+          <p>
+            A little about who I am, what I do,
+            and where I want to go.
           </p>
-          <div className="flex flex-wrap justify-center lg:justify-start gap-4 sm:gap-6 lg:gap-8 mb-6 sm:mb-8">
-            {profile.stats.map((stat, i) => (
+
+        </header>
+
+        {/* Main Bento Grid */}
+
+        <div className="pa-bento">
+
+          {/* Profile Card */}
+
+          <article className="pa-card pa-profile">
+
+            <div className="pa-card-top">
+              <span>DEVELOPER PROFILE</span>
+              <span>2026</span>
+            </div>
+
+            <div className="pa-portrait">
+
               <div
-                key={stat.label}
-                className="text-center"
-                data-aos="zoom-in"
-                data-aos-delay={600 + i * 50}
-              >
-                <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-orange-400">
-                  {stat.value}
-                </div>
-                <div
-                  className={`text-xs sm:text-sm lg:text-base ${darkMode ? "text-gray-300" : "text-gray-600"}`}
-                >
-                  {stat.label}
-                </div>
+                className="pa-portrait-glow"
+                aria-hidden="true"
+              />
+
+              <img
+                src={photo || aboutArt}
+                className={
+                  photo
+                    ? "pa-real-photo"
+                    : "pa-illustration"
+                }
+                alt={
+                  photo
+                    ? profile.name
+                    : "Illustrated developer avatar"
+                }
+                loading="lazy"
+              />
+
+            </div>
+
+            <div className="pa-profile-info">
+
+              <h3>{profile.name}</h3>
+
+              <p>Computer Science Graduate</p>
+
+              <div className="pa-available">
+                <span />
+                Open to opportunities
               </div>
-            ))}
-          </div>
-          <a
-            href="#experience"
-            className={`w-full sm:w-auto border-2 border-orange-500 inline-flex items-center justify-center py-2 px-4 sm:px-6 hover:shadow-[0_0_40px_rgba(255,165,0,0.7)] rounded-full text-base sm:text-lg font-semibold transition-all duration-300 transform 
-                    ${darkMode ? "text-white bg-orange-500/10" : "text-gray-800 bg-white/90"}`}
-            data-aos="fade-up"
-            data-aos-delay="800"
-          >
-            Experience &amp; Education
-          </a>
-        </article>
+
+              <div className="pa-socials">
+
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn profile"
+                >
+                  <FaLinkedin />
+                </a>
+
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub profile"
+                >
+                  <FaGithub />
+                </a>
+
+              </div>
+
+            </div>
+
+          </article>
+
+          {/* About Introduction */}
+
+          <article className="pa-card pa-story">
+
+            <span className="pa-label">
+              MY STORY
+            </span>
+
+            <h3>
+              Turning ideas into
+              <span> real-world solutions.</span>
+            </h3>
+
+            <p>{profile.aboutText}</p>
+
+            <a
+              href="#projects"
+              className="pa-text-link"
+            >
+              Explore my projects
+              <FaArrowRight />
+            </a>
+
+          </article>
+
+          {/* Education Card */}
+
+          <article className="pa-card pa-education">
+
+            <div className="pa-icon">
+              <FaGraduationCap />
+            </div>
+
+            <span className="pa-label">
+              EDUCATION
+            </span>
+
+            <h3>B.Tech CSE</h3>
+
+            <p>
+              Budge Budge Institute of Technology
+            </p>
+
+            <p>MAKAUT, Kolkata</p>
+
+            <div className="pa-year">
+              2022 — 2026
+            </div>
+
+          </article>
+
+          {/* Location Card */}
+
+          <article className="pa-card pa-location">
+
+            <div className="pa-icon">
+              <FaMapMarkerAlt />
+            </div>
+
+            <span className="pa-label">
+              BASED IN
+            </span>
+
+            <h3>Bengaluru</h3>
+
+            <p>Karnataka, India</p>
+
+            <div className="pa-location-footer">
+              Open to on-site, hybrid and
+              remote opportunities.
+            </div>
+
+          </article>
+
+          {/* Technical Expertise */}
+
+          {expertise.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <article
+                className="pa-card pa-expertise"
+                key={item.title}
+              >
+
+                <div className="pa-expertise-top">
+
+                  <div className="pa-icon">
+                    <Icon />
+                  </div>
+
+                  <span className="pa-number">
+                    {item.number}
+                  </span>
+
+                </div>
+
+                <h3>{item.title}</h3>
+
+                <p>{item.description}</p>
+
+                <div className="pa-tags">
+
+                  {item.skills.map((skill) => (
+                    <span key={skill}>
+                      {skill}
+                    </span>
+                  ))}
+
+                </div>
+
+              </article>
+            );
+          })}
+
+          {/* Career Objective */}
+
+          <article className="pa-card pa-career">
+
+            <div className="pa-career-content">
+
+              <div className="pa-eyebrow">
+                <FaBriefcase />
+                MY NEXT CHAPTER
+              </div>
+
+              <h3>
+                Ready to build something
+                <span> meaningful.</span>
+              </h3>
+
+              <p>
+                I am seeking entry-level opportunities
+                in Python Development, SAP ABAP,
+                Software Development and Data Analytics,
+                where I can apply my technical skills,
+                learn from experienced professionals
+                and contribute to real-world projects.
+              </p>
+
+              <div className="pa-actions">
+
+                <a
+                  href="#contact"
+                  className="pa-primary-button"
+                >
+                  Let's Connect
+                  <FaArrowRight />
+                </a>
+
+                <a
+                  href="#experience"
+                  className="pa-outline-button"
+                >
+                  My Experience
+                </a>
+
+              </div>
+
+            </div>
+
+            <div
+              className="pa-career-art"
+              aria-hidden="true"
+            >
+              <FaCode />
+            </div>
+
+          </article>
+
+        </div>
+
       </div>
+
     </section>
   );
 };
