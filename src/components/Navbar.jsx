@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+
 import {
   Sun,
   Moon,
@@ -39,11 +40,13 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
   const menuButtonRef = useRef(null);
 
   // Scroll progress and active section detection
+
   useEffect(() => {
 
     let frame = 0;
 
     const handleScroll = () => {
+
       cancelAnimationFrame(frame);
 
       frame = requestAnimationFrame(() => {
@@ -54,24 +57,33 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
           document.documentElement.scrollHeight -
           window.innerHeight;
 
-        const progress = documentHeight > 0
-          ? Math.min(100, Math.max(0,
-              (scrollTop / documentHeight) * 100
-            ))
-          : 0;
+        const progress =
+          documentHeight > 0
+            ? Math.min(
+                100,
+                Math.max(
+                  0,
+                  (scrollTop / documentHeight) * 100
+                )
+              )
+            : 0;
 
         setScrollProgress(progress);
         setScrolled(scrollTop > 30);
 
         let currentSection = "home";
 
+        const offset =
+          (navRef.current?.offsetHeight || 80) + 40;
+
         navItems.forEach((item) => {
 
-          const section = document.getElementById(item.id);
+          const section =
+            document.getElementById(item.id);
 
           if (
             section &&
-            section.getBoundingClientRect().top <= 160
+            section.getBoundingClientRect().top <= offset
           ) {
             currentSection = item.id;
           }
@@ -80,13 +92,16 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
 
         if (
           documentHeight > 0 &&
-          scrollTop >= documentHeight - 5
+          scrollTop >= documentHeight - 5 &&
+          document.getElementById("contact")
         ) {
           currentSection = "contact";
         }
 
         setActiveSection(currentSection);
+
       });
+
     };
 
     handleScroll();
@@ -98,35 +113,48 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
     window.addEventListener("resize", handleScroll);
 
     return () => {
+
       cancelAnimationFrame(frame);
+
       window.removeEventListener("scroll", handleScroll);
+
       window.removeEventListener("resize", handleScroll);
+
     };
 
   }, []);
 
-  // Close mobile menu on Escape or outside click
+  // Mobile menu controls
+
   useEffect(() => {
 
     if (!isMenuOpen) return;
 
     const handleKeyDown = (event) => {
+
       if (event.key === "Escape") {
+
         setIsMenuOpen(false);
         menuButtonRef.current?.focus();
+
       }
+
     };
 
     const handleOutsideClick = (event) => {
+
       if (!navRef.current?.contains(event.target)) {
         setIsMenuOpen(false);
       }
+
     };
 
     const handleResize = () => {
+
       if (window.innerWidth > 1100) {
         setIsMenuOpen(false);
       }
+
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -139,21 +167,33 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
+
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
 
       document.removeEventListener(
         "pointerdown",
         handleOutsideClick
       );
 
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener(
+        "resize",
+        handleResize
+      );
+
     };
 
   }, [isMenuOpen]);
 
+  // Navigation click
+
   const handleNavClick = (id) => {
+
     setActiveSection(id);
     setIsMenuOpen(false);
+
   };
 
   return (
@@ -167,11 +207,14 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
       `}
     >
 
-      {/* Website Scroll Progress */}
+      {/* Scroll Progress Indicator */}
+
       <div
         className="pn-progress"
         aria-hidden="true"
-        style={{ width: `${scrollProgress}%` }}
+        style={{
+          width: `${scrollProgress}%`
+        }}
       />
 
       <nav
@@ -179,16 +222,19 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
         aria-label="Main navigation"
       >
 
-        {/* Logo */}
+        {/* Portfolio Logo */}
+
         <a
           href="#home"
           className="pn-logo"
           onClick={() => handleNavClick("home")}
         >
-          {profile.firstName}<span>.</span>
+          {profile.firstName || "Sumit"}
+          <span>.</span>
         </a>
 
-        {/* Desktop Navigation */}
+        {/* Minimal Desktop Navigation */}
+
         <div className="pn-desktop-links">
 
           {navItems.map((item) => (
@@ -209,17 +255,21 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                   : undefined
               }
             >
+
               {item.name}
+
             </a>
 
           ))}
 
         </div>
 
-        {/* Right Side Actions */}
+        {/* Right Side Buttons */}
+
         <div className="pn-actions">
 
-          {/* Theme Toggle */}
+          {/* Dark and Light Mode */}
+
           <button
             type="button"
             className="pn-theme-button"
@@ -230,40 +280,51 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                 : "Switch to dark mode"
             }
           >
+
             {darkMode
-              ? <Sun size={20} />
-              : <Moon size={20} />
+              ? <Sun size={21} />
+              : <Moon size={21} />
             }
+
           </button>
 
-          {/* Download Resume */}
+          {/* Resume Download */}
+
           {resume && (
+
             <a
               href={resume}
               download="Sumit_Kumar_Resume.pdf"
               className="pn-resume"
             >
-              <DownloadIcon size={16} />
+
+              <DownloadIcon size={17} />
               <span>Resume</span>
+
             </a>
+
           )}
 
-          {/* Hire Me */}
+          {/* Hire Me Button */}
+
           <a
             href="#contact"
             className="pn-hire"
             onClick={() => handleNavClick("contact")}
           >
+
             Hire Me
-            <ArrowUpRight size={17} />
+            <ArrowUpRight size={18} />
+
           </a>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile Hamburger Menu */}
+
           <button
             ref={menuButtonRef}
             type="button"
             className="pn-menu-button"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            onClick={() => setIsMenuOpen(open => !open)}
             aria-label={
               isMenuOpen
                 ? "Close navigation"
@@ -272,17 +333,20 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
             aria-expanded={isMenuOpen}
             aria-controls="pn-mobile-menu"
           >
+
             {isMenuOpen
-              ? <X size={25} />
-              : <Menu size={25} />
+              ? <X size={26} />
+              : <Menu size={26} />
             }
+
           </button>
 
         </div>
 
       </nav>
 
-      {/* Mobile Navigation */}
+      {/* Mobile Dropdown Menu */}
+
       {isMenuOpen && (
 
         <nav
@@ -308,24 +372,34 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                   ? "location"
                   : undefined
               }
-              style={{ animationDelay: `${index * 40}ms` }}
+              style={{
+                animationDelay: `${index * 35}ms`
+              }}
             >
+
               {item.name}
-              <ArrowUpRight size={16} />
+
+              <ArrowUpRight size={17} />
+
             </a>
 
           ))}
 
           {resume && (
+
             <a
               href={resume}
               download="Sumit_Kumar_Resume.pdf"
               className="pn-mobile-resume"
               onClick={() => setIsMenuOpen(false)}
             >
+
               <DownloadIcon size={18} />
+
               Download Resume
+
             </a>
+
           )}
 
           <a
@@ -333,8 +407,11 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
             className="pn-hire pn-mobile-hire"
             onClick={() => handleNavClick("contact")}
           >
+
             Hire Me
+
             <ArrowUpRight size={18} />
+
           </a>
 
         </nav>
@@ -344,6 +421,7 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
     </header>
 
   );
+
 };
 
 export default Navbar;
