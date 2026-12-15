@@ -499,3 +499,20 @@
   }
 }
 
+/* Navbar responsive width fix */
+
+.premium-navbar {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.pn-container {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .premium-navbar {
+    padding: 12px 18px;
+  }
+}

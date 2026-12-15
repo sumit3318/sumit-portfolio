@@ -41,3 +41,34 @@ html{
   from { opacity: 0; transform: scale(1.04); }
   to   { opacity: var(--photo-opacity, 0.12); transform: scale(1); }
 }
+
+/* Global responsive layout fix */
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* Prevent mobile animation overflow */
+
+@media (max-width: 800px) {
+  [data-aos="fade-left"],
+  [data-aos="fade-right"] {
+    transform: none !important;
+  }
+}
