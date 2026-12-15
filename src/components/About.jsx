@@ -11,20 +11,9 @@ import {
   FaBriefcase
 } from "react-icons/fa";
 
-import aboutArt from "../assets/about.png";
+import photo from "../assets/profile/photo.png";
 import { profile } from "../data/profile";
 import "./About.css";
-
-// Automatically use a professional photo when available
-const photos = import.meta.glob(
-  "../assets/profile/photo.{jpg,jpeg,png,webp}",
-  {
-    eager: true,
-    import: "default"
-  }
-);
-
-const photo = Object.values(photos)[0];
 
 const expertise = [
   {
@@ -89,7 +78,7 @@ const About = ({ darkMode }) => {
 
         <div className="pa-bento">
 
-          {/* Profile Card */}
+          {/* Professional Profile Card */}
 
           <article className="pa-card pa-profile">
 
@@ -106,18 +95,13 @@ const About = ({ darkMode }) => {
               />
 
               <img
-                src={photo || aboutArt}
-                className={
-                  photo
-                    ? "pa-real-photo"
-                    : "pa-illustration"
-                }
-                alt={
-                  photo
-                    ? profile.name
-                    : "Illustrated developer avatar"
-                }
+                src={photo}
+                className="pa-real-photo"
+                alt="Sumit Kumar - Professional Developer"
                 loading="lazy"
+                decoding="async"
+                width="1248"
+                height="1248"
               />
 
             </div>
@@ -132,6 +116,8 @@ const About = ({ darkMode }) => {
                 <span />
                 Open to opportunities
               </div>
+
+              {/* Social Media Links */}
 
               <div className="pa-socials">
 
@@ -233,7 +219,7 @@ const About = ({ darkMode }) => {
 
           </article>
 
-          {/* Technical Expertise */}
+          {/* Technical Expertise Cards */}
 
           {expertise.map((item) => {
             const Icon = item.icon;
