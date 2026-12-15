@@ -1,200 +1,349 @@
-import { motion } from "framer-motion";
-import { Sun, Moon, X, Menu } from "lucide-react";
-import { useState } from "react"
-import { profile } from "../data/profile"
 
-const Navbar = ({darkMode, toggleDarkMode}) => {
-  const [activeSection, setActiveSection] = useState('home');
+import { useEffect, useRef, useState } from "react";
+import {
+  Sun,
+  Moon,
+  Menu,
+  X,
+  ArrowUpRight,
+  DownloadIcon
+} from "lucide-react";
+
+import { profile } from "../data/profile";
+import "./Navbar.css";
+
+const navItems = [
+  { name: "Home", id: "home" },
+  { name: "About", id: "about" },
+  { name: "Skills", id: "skills" },
+  { name: "Projects", id: "projects" },
+  { name: "Experience", id: "experience" },
+  { name: "Contact", id: "contact" }
+];
+
+const resumes = import.meta.glob("../assets/cv/*.pdf", {
+  eager: true,
+  import: "default"
+});
+
+const resume = Object.values(resumes)[0];
+
+const Navbar = ({ darkMode, toggleDarkMode }) => {
+
+  const [activeSection, setActiveSection] = useState("home");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
-  const navItems = [
-    {name: 'Home', link: '#home'},
-    {name: 'About', link: '#about'},
-    {name: 'Skills', link: '#skills'},
-    {name: 'Projects', link: '#projects'},
-    {name: 'Experience', link: '#experience'},
-    {name: 'Contact', link: '#contact'}
-  ];
+  const navRef = useRef(null);
+  const menuButtonRef = useRef(null);
 
-  const lightColors = {
-    navBg: 'bg-linear-to-br from-orange-200 to-white',
-    textPrimary: 'text-gray-900',
-    textSecondary: 'text-gray-800',
-    textHover: 'text-orange-500',
-    textActive: 'text-orange-600',
-    indiator: 'from-orange-500 to-amber-500',
-    button: 'from-orange-500 to-amber-500',
-  };
-     
-  const darkColors = {
-    navBg: 'bg-linear-to-br from-gray-700 to-black',
-    textPrimary: 'text-white',
-    textSecondary: 'text-gray-300',
-    textHover: 'text-orange-400',
-    textActive: 'text-orange-400',
-    indiator: 'from-orange-500 to-amber-500',
-    button: 'from-orange-500 to-amber-500',
-  };
+  // Scroll progress and active section detection
+  useEffect(() => {
 
-  const colors = darkMode ? darkColors : lightColors;
+    let frame = 0;
 
-  const handleNavClick = (itemName) => {
-    setActiveSection(itemName.toLowerCase());
+    const handleScroll = () => {
+      cancelAnimationFrame(frame);
+
+      frame = requestAnimationFrame(() => {
+
+        const scrollTop = window.scrollY;
+
+        const documentHeight =
+          document.documentElement.scrollHeight -
+          window.innerHeight;
+
+        const progress = documentHeight > 0
+          ? Math.min(100, Math.max(0,
+              (scrollTop / documentHeight) * 100
+            ))
+          : 0;
+
+        setScrollProgress(progress);
+        setScrolled(scrollTop > 30);
+
+        let currentSection = "home";
+
+        navItems.forEach((item) => {
+
+          const section = document.getElementById(item.id);
+
+          if (
+            section &&
+            section.getBoundingClientRect().top <= 160
+          ) {
+            currentSection = item.id;
+          }
+
+        });
+
+        if (
+          documentHeight > 0 &&
+          scrollTop >= documentHeight - 5
+        ) {
+          currentSection = "contact";
+        }
+
+        setActiveSection(currentSection);
+      });
+    };
+
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true
+    });
+
+    window.addEventListener("resize", handleScroll);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+
+  }, []);
+
+  // Close mobile menu on Escape or outside click
+  useEffect(() => {
+
+    if (!isMenuOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    const handleOutsideClick = (event) => {
+      if (!navRef.current?.contains(event.target)) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth > 1100) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    document.addEventListener(
+      "pointerdown",
+      handleOutsideClick
+    );
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+
+      document.removeEventListener(
+        "pointerdown",
+        handleOutsideClick
+      );
+
+      window.removeEventListener("resize", handleResize);
+    };
+
+  }, [isMenuOpen]);
+
+  const handleNavClick = (id) => {
+    setActiveSection(id);
     setIsMenuOpen(false);
   };
 
   return (
-    <div className="flex justify-center w-full fixed z-50 mt-4">
-      <motion.nav
-        initial={{y: -100}}
-        animate={{y: 0}}
-        transition={{duration: 0.5}}
-        className={`flex items-center justify-center ${colors.navBg} backdrop-blur-lg rounded-2xl px-4 lg:px-8 py-2 shadow-lg`}>
-          <div className="flex items-center justify-between w-full space-x-6 lg:space-x-8">
 
-            {/* Logo */}
-            <motion.a
-            href="/"
-            whileHover={{scale: 1.05}}
-            className="flex items-center space-x-2">
-              <span className={`text-xl font-bold ${colors.textPrimary}`}>
-                {profile.firstName}<span className="text-orange-500">.</span>
-              </span>
-            </motion.a>
+    <header
+      ref={navRef}
+      className={`
+        premium-navbar
+        ${darkMode ? "pn-dark" : "pn-light"}
+        ${scrolled ? "pn-scrolled" : ""}
+      `}
+    >
 
-            {/* Navigation Item */}
-            <div className="hidden lg:flex items-center space-x-6">
-              {navItems.map((item) => (
-                <a 
-                key={item.name}
-                href={item.link}
-                onClick={() => handleNavClick(item.name)}
-                className="relative"
-                >
-                  <motion.span
-                  className={`font-medium transition-colors duration-300
-                  ${
-                    activeSection === item.name.toLowerCase()
-                    ? colors.textActive
-                    : `${colors.textSecondary} hover:text-orange-500`
-                  }`}
-                  whileHover={{scale: 1.05}}
-                  whileTap={{scale: 0.95}}>
-                    {item.name}
-                  </motion.span>
-                  {activeSection === item.name.toLowerCase() && (
-                    <motion.div
-                    layoutId="navbar-indicator"
-                    className={`absolute -bottom-1 left-0 right-0 h-0.5 bg-linear-to-r rounded-full ${colors.indiator}`}>
-                    </motion.div>
-                  )}
-                </a>
-              ))}
-            </div>
-            <div className="flex items-center space-x-2">
-              {/* Dark mode toggle */}
-              <motion.button
-              whileHover={{scale: 1.1}}
-              whileTap={{scale: 0.9}}
-              onClick={toggleDarkMode}
-              className={`p-2 rounded-full ${darkMode
-                ? 'bg-gray-700'
-                : 'bg-gray-200'
-              } transition-colors`}
-              aria-label={darkMode
-                ? 'Switch to light mode'
-                : 'Switch to dark mode'
-              }>
-                {darkMode ? (
-                  <Sun className="w-5 h-5 text-yellow-300"/>
-                ) : (
-                  <Moon className="w-5 h-5 text-gray-700"/>
-                )}
-              </motion.button>
+      {/* Website Scroll Progress */}
+      <div
+        className="pn-progress"
+        aria-hidden="true"
+        style={{ width: `${scrollProgress}%` }}
+      />
 
-              {/* Button */}
-              <motion.a
-              href="#contact"
-              whileHover={{scale: 1.05}}
-              whileTap={{scale: 0.95}}
-              className={`hidden lg:block px-6 py-2 font-semibold rounded-full bg-linear-to-r ${colors.button} text-white shadow-md hover:shadow-lg transition-shadow`}>
-                Hire Me
-              </motion.a>
-            </div>
-            {/* Mobile menu button */}
-            <div className="flex lg:hidden items-center space-x-4 px-2">
-                <motion.button
-                whileTap={{scale: 0.9}}
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className={`p-2 rounded-lg ${darkMode
-                  ? 'bg-gray-700'
-                  : 'bg-gray-200'
-                }`}>
-                  {isMenuOpen ? (
-                    <X className={`w-5 h-5 ${darkMode
-                      ? 'text-white'
-                      : 'text-gray-700'
-                    }`}/>
-                  ) : (
-                    <Menu className={`w-5 h-5 ${darkMode
-                      ? 'text-white'
-                      : 'text-gray-700'
-                    }`}/>
-                  )}
-                </motion.button>
-            </div>
-          </div>
-          {isMenuOpen && (
-            <motion.div
-            initial={{opacity:0, height: 0}}
-            animate={{opacity: 1, height: 'auto'}}
-            exit={{opacity: 0, height: 0}}
-            transition={{duration: 0.3}}
-            className={`absolute top-full left-0 right-0 mt-2 lg:hidden
-            ${darkMode
-              ? 'bg-gray-900/95'
-              : 'bg-white/95'
-            } backdrop-blur-lg rounded-xl shadow-lg border ${
-              darkMode ? 'border-gray-700' : 'border-gray-200'
-            }`}>
-              <div className="px-4 py-3 space-y-2">
-                {navItems.map((item) => (
-                  <a 
-                  key={item.name}
-                  href={item.link}
-                  onClick={() => handleNavClick(item.name)}
-                  className="block">
-                    <motion.div 
-                    whileHover={{x: 5}}
-                    className={`py-3 px-4 rounded-lg text-center
-                    ${
-                      activeSection === item.name.toLowerCase() ? darkMode ? 'bg-gray-800' : 'bg-orange-50'
-                      : ''
-                    }`}>
-                      <span
-                      className={`font-medium ${
-                        activeSection === item.name.toLowerCase()
-                        ? colors.textActive
-                        : colors.textSecondary
-                      }`}>
-                        {item.name}
-                      </span>
-                    </motion.div>
-                  </a>
-                ))}
-                <motion.a
-                href="#contact"
-                onClick={() => setIsMenuOpen(false)}
-                whileTap={{scale: 0.95}}
-                className={`block py-3 px-4 text-center font-semibold rotate-lg bg-linear-to-r ${colors.button} text-white shadow-md`}>
-                  Hire Me
-                </motion.a>
-              </div>
-            </motion.div>
+      <nav
+        className="pn-container"
+        aria-label="Main navigation"
+      >
+
+        {/* Logo */}
+        <a
+          href="#home"
+          className="pn-logo"
+          onClick={() => handleNavClick("home")}
+        >
+          {profile.firstName}<span>.</span>
+        </a>
+
+        {/* Desktop Navigation */}
+        <div className="pn-desktop-links">
+
+          {navItems.map((item) => (
+
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={() => handleNavClick(item.id)}
+              className={`
+                pn-link
+                ${activeSection === item.id
+                  ? "pn-active"
+                  : ""}
+              `}
+              aria-current={
+                activeSection === item.id
+                  ? "location"
+                  : undefined
+              }
+            >
+              {item.name}
+            </a>
+
+          ))}
+
+        </div>
+
+        {/* Right Side Actions */}
+        <div className="pn-actions">
+
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            className="pn-theme-button"
+            onClick={toggleDarkMode}
+            aria-label={
+              darkMode
+                ? "Switch to light mode"
+                : "Switch to dark mode"
+            }
+          >
+            {darkMode
+              ? <Sun size={20} />
+              : <Moon size={20} />
+            }
+          </button>
+
+          {/* Download Resume */}
+          {resume && (
+            <a
+              href={resume}
+              download="Sumit_Kumar_Resume.pdf"
+              className="pn-resume"
+            >
+              <DownloadIcon size={16} />
+              <span>Resume</span>
+            </a>
           )}
-      </motion.nav>
-    </div>
-  )
-}
 
-export default Navbar
+          {/* Hire Me */}
+          <a
+            href="#contact"
+            className="pn-hire"
+            onClick={() => handleNavClick("contact")}
+          >
+            Hire Me
+            <ArrowUpRight size={17} />
+          </a>
+
+          {/* Mobile Menu Button */}
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="pn-menu-button"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={
+              isMenuOpen
+                ? "Close navigation"
+                : "Open navigation"
+            }
+            aria-expanded={isMenuOpen}
+            aria-controls="pn-mobile-menu"
+          >
+            {isMenuOpen
+              ? <X size={25} />
+              : <Menu size={25} />
+            }
+          </button>
+
+        </div>
+
+      </nav>
+
+      {/* Mobile Navigation */}
+      {isMenuOpen && (
+
+        <nav
+          id="pn-mobile-menu"
+          className="pn-mobile-menu"
+          aria-label="Mobile navigation"
+        >
+
+          {navItems.map((item, index) => (
+
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={() => handleNavClick(item.id)}
+              className={`
+                pn-mobile-link
+                ${activeSection === item.id
+                  ? "pn-active"
+                  : ""}
+              `}
+              aria-current={
+                activeSection === item.id
+                  ? "location"
+                  : undefined
+              }
+              style={{ animationDelay: `${index * 40}ms` }}
+            >
+              {item.name}
+              <ArrowUpRight size={16} />
+            </a>
+
+          ))}
+
+          {resume && (
+            <a
+              href={resume}
+              download="Sumit_Kumar_Resume.pdf"
+              className="pn-mobile-resume"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <DownloadIcon size={18} />
+              Download Resume
+            </a>
+          )}
+
+          <a
+            href="#contact"
+            className="pn-hire pn-mobile-hire"
+            onClick={() => handleNavClick("contact")}
+          >
+            Hire Me
+            <ArrowUpRight size={18} />
+          </a>
+
+        </nav>
+
+      )}
+
+    </header>
+
+  );
+};
+
+export default Navbar;
